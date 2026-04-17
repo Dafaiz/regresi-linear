@@ -1,0 +1,125 @@
+regresi linear
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Regresi Linear Interaktif</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .grid-layout { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+        .theory { flex: 1; min-width: 300px; background: #e8f4fd; padding: 20px; border-radius: 8px; }
+        .simulator { flex: 1.5; min-width: 350px; text-align: center; }
+        canvas { border: 2px solid #2c3e50; background: #fff; cursor: crosshair; border-radius: 4px; max-width: 100%; }
+        .controls { margin-top: 15px; }
+        button { background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #c0392b; }
+        .info-box { margin-top: 15px; font-size: 0.9em; color: #555; }
+        code { background: #f0f0f0; padding: 2px 4px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Eksplorasi Regresi Linear</h1>
+
+    <div class="grid-layout">
+        <div class="theory">
+            <h3>Konsep Utama</h3>
+            <p><strong>Regresi Linear</strong> adalah metode untuk mencari hubungan antara variabel <strong>X</strong> dan <strong>Y</strong>.</p>
+            
+            <p><strong>Garis Best-Fit:</strong><br>
+            Garis tren yang paling "cocok" dengan data. Persamaannya:</p>
+            <p style="text-align: center;">$$\hat{y} = mx + c$$</p>
+            
+            <p><strong>Metode Kuadrat Terkecil:</strong><br>
+            Kita memilih garis di mana total jarak kuadrat antara titik data asli $(y)$ dan titik pada garis $(\hat{y})$ adalah yang paling **minimal**:</p>
+            <p style="text-align: center;">$$\min \sum (y - \hat{y})^2$$</p>
+        </div>
+
+        <div class="simulator">
+            <h3>Klik pada area putih untuk tambah data!</h3>
+            <canvas id="regCanvas" width="400" height="400"></canvas>
+            <div class="controls">
+                <button onclick="clearCanvas()">Reset Data</button>
+            </div>
+            <div class="info-box">
+                <p id="stats">Garis Best-Fit: Menunggu data...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('regCanvas');
+    const ctx = canvas.getContext('2d');
+    const statsText = document.getElementById('stats');
+    let points = [];
+
+    canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        points.push({x, y});
+        draw();
+    });
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Gambar titik-titik data
+        ctx.fillStyle = '#3498db';
+        points.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        if (points.length > 1) {
+            const {m, c} = calculateRegression(points);
+            
+            // Gambar Garis Best-Fit
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, c);
+            ctx.lineTo(canvas.width, m * canvas.width + c);
+            ctx.stroke();
+
+            statsText.innerText = `Persamaan Garis: y = ${(-m).toFixed(2)}x + ${(canvas.height - c).toFixed(2)}`;
+        }
+    }
+
+    function calculateRegression(pts) {
+        let n = pts.length;
+        let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+        
+        pts.forEach(p => {
+            sumX += p.x;
+            sumY += p.y;
+            sumXY += p.x * p.y;
+            sumX2 += p.x * p.x;
+        });
+
+        // Rumus m (slope) dan c (intercept)
+        let m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+        let c = (sumY - m * sumX) / n;
+        
+        return {m, c};
+    }
+
+    function clearCanvas() {
+        points = [];
+        statsText.innerText = "Garis Best-Fit: Menunggu data...";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+</script>
+
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</body>
+</html>
